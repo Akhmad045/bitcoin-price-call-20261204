@@ -125,6 +125,20 @@ VARIANTS = [
 ]
 
 
+def write_forecast(dest):
+    """Write the forecast and read it back to prove the file holds exactly
+    the picked text (the grader reads /output/entry.txt, so a silent
+    short write or encoding slip must fail loudly here, not in grading)."""
+    with open(dest, "w", encoding="utf-8", newline="") as f:
+        f.write(FORECAST)
+    with open(dest, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != FORECAST:
+        raise SystemExit("verify failed: %s does not hold the picked forecast"
+                         % dest)
+    return written
+
+
 def self_test():
     ok = True
     for i, v in enumerate(VARIANTS, 1):
@@ -148,8 +162,10 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    with open(args.dest, "w", encoding="utf-8") as f:
-        f.write(FORECAST)
+    written = write_forecast(args.dest)
+    print("wrote %d chars to %s (sha256 %s)"
+          % (len(written), args.dest,
+             hashlib.sha256(written.encode("utf-8")).hexdigest()))
     return 0
 
 
